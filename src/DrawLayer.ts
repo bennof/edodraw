@@ -4,6 +4,7 @@
 import { createToolbar, type Toolbar } from './toolbar';
 
 export const DEFAULT_COLORS = ['#ff5c5c', '#ffd23f', '#6fa8ff', '#ffffff', '#000000'];
+export const PEN_WIDTH_RANGE: [min: number, max: number] = [1, 30];
 const PEN_WIDTH = 5;
 const ERASER_WIDTH = 34;
 const LAZY_RADIUS = 14; // canvas units
@@ -13,6 +14,8 @@ export interface DrawOptions {
   storageKey?: string;
   /** Pen colours in the toolbar; the first one is selected at the start. */
   colors?: string[];
+  /** Pen width at the start in canvas units (default 5; the slider goes from 1 to 30). */
+  penWidth?: number;
   /** Drawing size in canvas units (the canvas is stretched over the container).
    * Default: the container's size when the layer is created. */
   width?: number;
@@ -48,6 +51,7 @@ export class DrawLayer {
   private active = false;
   private drawing = false;
   private color: string;
+  private penWidth = PEN_WIDTH;
   private erasing = false;
   private brush: Point | null = null;
   private lastMid: Point | null = null;
@@ -65,8 +69,9 @@ export class DrawLayer {
     this.ctx = ctx;
     this.resize(options.width ?? (container.clientWidth || 1280), options.height ?? (container.clientHeight || 720));
 
-    this.toolbar = options.toolbar === false ? null : createToolbar(container, colors, {
+    this.toolbar = options.toolbar === false ? null : createToolbar(container, colors, PEN_WIDTH_RANGE, {
       color: (c) => this.setColor(c),
+      width: (w) => this.setWidth(w),
       eraser: () => this.setErasing(!this.erasing),
       clear: () => this.clear(),
     }, this.abort.signal);
@@ -74,6 +79,7 @@ export class DrawLayer {
       this.add(this.toolbar.element);
       this.toolbar.select(this.color);
     }
+    this.setWidth(options.penWidth ?? PEN_WIDTH);
 
     this.load();
     this.bindPointerEvents();
@@ -89,6 +95,8 @@ export class DrawLayer {
   setActive(on: boolean): void {
     this.active = on;
     this.container.classList.toggle('edodraw-active', on);
+    // the canvas may have been resized or scaled while the toolbar was hidden
+    if (on) this.showWidth();
   }
 
   isActive(): boolean {
@@ -99,6 +107,21 @@ export class DrawLayer {
     this.color = color;
     this.erasing = false;
     this.toolbar?.select(color);
+  }
+
+  /** Pen width in canvas units, limited to 1–30. */
+  setWidth(width: number): void {
+    const [min, max] = PEN_WIDTH_RANGE;
+    this.penWidth = Number.isFinite(width) ? Math.min(max, Math.max(min, Math.round(width))) : PEN_WIDTH;
+    this.showWidth();
+  }
+
+  getWidth(): number {
+    return this.penWidth;
+  }
+
+  getColor(): string {
+    return this.color;
   }
 
   setErasing(on: boolean): void {
@@ -152,6 +175,12 @@ export class DrawLayer {
     this.created.forEach((node) => node.remove());
   }
 
+  /** The toolbar's dot shows the width as it appears on screen. */
+  private showWidth(): void {
+    const shown = this.canvas.getBoundingClientRect?.().width;
+    this.toolbar?.setWidth(this.penWidth, shown ? (this.penWidth * shown) / this.canvas.width : this.penWidth);
+  }
+
   private add<T extends Element>(node: T): T {
     this.container.appendChild(node);
     this.created.push(node);
@@ -197,7 +226,7 @@ export class DrawLayer {
       ctx.lineJoin = 'round';
       ctx.globalCompositeOperation = this.erasing ? 'destination-out' : 'source-over';
       ctx.strokeStyle = this.color;
-      ctx.lineWidth = this.erasing ? ERASER_WIDTH : PEN_WIDTH;
+      ctx.lineWidth = this.erasing ? ERASER_WIDTH : this.penWidth;
       ctx.beginPath();
       ctx.moveTo(this.lastMid.x, this.lastMid.y);
       ctx.quadraticCurveTo(this.brush.x, this.brush.y, mid.x, mid.y);

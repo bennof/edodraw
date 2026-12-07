@@ -88,3 +88,15 @@ test('the eraser and a colour exclude each other', () => {
   l.setColor('#000000');
   assert.ok(!l.isErasing());
 });
+
+test('the pen width is limited to 1–30 and any colour can be set', () => {
+  const l = layer({ penWidth: 12 });
+  assert.equal(l.getWidth(), 12);
+  l.setWidth(99);
+  assert.equal(l.getWidth(), 30);
+  l.setWidth(0.2);
+  assert.equal(l.getWidth(), 1);
+  assert.equal(layer().getWidth(), 5);
+  l.setColor('#123456');
+  assert.equal(l.getColor(), '#123456');
+});

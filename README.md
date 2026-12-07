@@ -1,7 +1,7 @@
 # edodraw
 
-A freehand drawing layer for any element, with its own toolbar: pen colours,
-eraser and *clear all*, for mouse, touch and pen. Drawings are kept per page
+A freehand drawing layer for any element, with its own toolbar: pen colours
+plus a colour picker, a pen-width slider, eraser and *clear all*, for mouse, touch and pen. Drawings are kept per page
 (any key you choose) and can be saved in `localStorage`. No dependencies.
 [edodeck](https://github.com/bennof/edodeck) uses it for drawing on slides.
 
@@ -38,9 +38,11 @@ and off is up to the page.
 
 | | |
 |---|---|
-| `new DrawLayer(element, options)` | Options: `storageKey`, `colors` (default red, yellow, blue, white, black; the first is selected), `width`/`height`, `toolbar: false` (no toolbar), `canvas` (use an existing canvas). |
+| `new DrawLayer(element, options)` | Options: `storageKey`, `colors` (default red, yellow, blue, white, black; the first is selected), `penWidth` (default 5), `width`/`height` (drawing size), `toolbar: false` (no toolbar), `canvas` (use an existing canvas). |
 | `setActive(on)`, `isActive()` | Drawing on or off. |
-| `setColor(color)`, `setErasing(on)`, `isErasing()` | The tool, as in the toolbar. |
+| `setColor(color)`, `getColor()` | Pen colour, any CSS colour (the picker shows `#rrggbb` and `#rgb`). |
+| `setWidth(width)`, `getWidth()` | Pen width in canvas units, 1–30 (`PEN_WIDTH_RANGE`). |
+| `setErasing(on)`, `isErasing()` | The eraser (fixed width). |
 | `save(key)` | Saves the canvas as the drawing of page `key`. |
 | `show(key)` | Clears the canvas and draws the saved drawing of `key`. |
 | `forget(key)` | Deletes the drawing of `key`. |
@@ -54,7 +56,10 @@ If storage is blocked or full, drawing still works, it is just not kept.
 
 ## Styling
 
-The toolbar sits at the top right. Custom properties on the element (or above):
+The toolbar sits at the top right: the colour swatches, a rainbow swatch that
+opens the browser's colour picker (the chosen colour shows in its centre), the
+pen-width slider with a dot showing the stroke as it will appear on screen,
+then eraser and *clear all*. Custom properties on the element (or above):
 
 | | |
 |---|---|

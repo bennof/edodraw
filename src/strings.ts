@@ -8,10 +8,12 @@ export interface Strings {
   pen: string;
   eraser: string;
   clearAll: string;
+  customColor: string;
+  penWidth: string;
 }
 
-const EN: Strings = { pen: 'Pen colour', eraser: 'Eraser', clearAll: 'Clear all' };
-const DE: Strings = { pen: 'Stiftfarbe', eraser: 'Radierer', clearAll: 'Alles löschen' };
+const EN: Strings = { pen: 'Pen colour', eraser: 'Eraser', clearAll: 'Clear all', customColor: 'Choose a colour', penWidth: 'Pen width' };
+const DE: Strings = { pen: 'Stiftfarbe', eraser: 'Radierer', clearAll: 'Alles löschen', customColor: 'Farbe wählen', penWidth: 'Stiftbreite' };
 
 export function stringsFor(el: Element): Strings {
   const lang = el.closest('[lang]')?.getAttribute('lang')?.trim() ?? '';
