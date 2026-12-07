@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>edodraw – Demo</title>
+<link rel="stylesheet" href="../dist/edodraw.css">
+<style>
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; }
+  /* the container: any positioned element */
+  #board { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+    background: #fbfaf6 linear-gradient(#0001 1px, transparent 1px) 0 0 / 100% 32px; }
+  #board h2 { margin: 24px; }
+  nav { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+  button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 1px solid #888; background: none; cursor: pointer; }
+  button[aria-pressed="true"] { background: #2f5fd6; color: #fff; border-color: #2f5fd6; }
+</style>
+</head>
+<body>
+<!--
+  edodraw demo: a drawing layer over #board with three pages. Drawings are
+  saved per page in localStorage (key "edodraw-demo"). Run `npm run build` first.
+-->
+<h1>edodraw</h1>
+<nav>
+  <button id="toggle" aria-pressed="false">Zeichnen</button>
+  <button data-page="1" aria-pressed="true">Seite 1</button>
+  <button data-page="2">Seite 2</button>
+  <button data-page="3">Seite 3</button>
+</nav>
+<div id="board"><h2>Seite 1</h2></div>
+<p>Jede Seite hat ihre eigene Zeichnung; nach einem Neuladen sind sie noch da.</p>
+
+<script src="../dist/edodraw.global.js"></script>
+<script>
+  const board = document.getElementById('board');
+  const layer = new EdoDraw.DrawLayer(board, { storageKey: 'edodraw-demo', width: 1280, height: 720 });
+  let page = '1';
+  layer.show(page);
+
+  const toggle = document.getElementById('toggle');
+  toggle.addEventListener('click', () => {
+    layer.setActive(!layer.isActive());
+    toggle.setAttribute('aria-pressed', layer.isActive());
+  });
+  document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => {
+    layer.save(page);
+    page = b.dataset.page;
+    board.querySelector('h2').textContent = `Seite ${page}`;
+    layer.show(page);
+    document.querySelectorAll('[data-page]').forEach((o) => o.setAttribute('aria-pressed', o === b));
+  }));
+  addEventListener('beforeunload', () => layer.save(page));
+</script>
+</body>
+</html>

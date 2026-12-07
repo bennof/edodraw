@@ -1,0 +1,95 @@
+/*
+ * Copyright (c) 2026 Benjamin Benno Falkner
+ * SPDX-License-Identifier: MIT
+ */
+
+/* edodraw: the canvas covers the container (which needs position: relative
+   or absolute), but only takes pointer events while drawing is on — scrolling
+   and taps on the content stay undisturbed otherwise. touch-action: none stops
+   the browser's scroll and zoom gestures while drawing.
+
+   Custom properties (set them on the container or above):
+     --edodraw-z              stacking level of the canvas (toolbar: +5)
+     --edodraw-toolbar-scale  scale of the toolbar, e.g. to undo a scaled container
+     --edodraw-bg, --edodraw-fg, --edodraw-accent  toolbar colours */
+
+.edodraw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--edodraw-z, 25);
+  pointer-events: none;
+  touch-action: none;
+}
+.edodraw-active > .edodraw-canvas {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.edodraw-toolbar {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: calc(var(--edodraw-z, 25) + 5);
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: var(--edodraw-bg, rgba(24, 24, 30, 0.75));
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 8px 12px;
+  transform-origin: top right;
+  transform: scale(var(--edodraw-toolbar-scale, 1));
+}
+.edodraw-active > .edodraw-toolbar {
+  display: flex;
+}
+
+.edodraw-swatch,
+.edodraw-tool {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.edodraw-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+.edodraw-swatch.active {
+  border-color: #fff;
+}
+
+.edodraw-tool {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--edodraw-fg, #e9e7e1);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.edodraw-tool svg {
+  width: 16px;
+  height: 16px;
+}
+.edodraw-tool.active {
+  background: rgba(111, 168, 255, 0.25);
+  border-color: var(--edodraw-accent, #6fa8ff);
+}
+
+@media print {
+  .edodraw-canvas,
+  .edodraw-toolbar {
+    display: none !important;
+  }
+}

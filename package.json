@@ -1,0 +1,49 @@
+{
+  "name": "edodraw",
+  "version": "0.0.1-rc.2",
+  "description": "Freehand drawing layer with its own toolbar, for any element: pen colours, eraser, saved per page. No dependencies.",
+  "type": "module",
+  "main": "dist/edodraw.esm.js",
+  "module": "dist/edodraw.esm.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "directories": {
+    "example": "examples"
+  },
+  "scripts": {
+    "build": "npm run clean && tsc --project tsconfig.build.json && node esbuild.config.mjs --minify",
+    "watch": "node esbuild.config.mjs --watch",
+    "dev": "node esbuild.config.mjs --watch --serve",
+    "typecheck": "tsc --noEmit",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\"",
+    "test": "node --test tests/*.test.mjs",
+    "mkversion": "git commit -a -m \"Release v$(node -p \"require('./package.json').version\")\" && git tag v$(node -p \"require('./package.json').version\") && git push origin HEAD --follow-tags",
+    "prepack": "npm run typecheck && npm test && npm run build"
+  },
+  "keywords": [
+    "drawing",
+    "canvas",
+    "whiteboard",
+    "annotation"
+  ],
+  "author": "Benjamin Benno Falkner <bennof@falkner.xyz>",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/edodraw.esm.js"
+    },
+    "./style.css": "./dist/edodraw.css",
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
